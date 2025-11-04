@@ -1,5 +1,5 @@
 """
-Flask application factory for Tutorial Generator.
+Flask application factory for flask-rag-tutor.
 Creates and configures the Flask app with all necessary extensions.
 """
 from flask import Flask
@@ -50,7 +50,7 @@ def create_app(config_name='development'):
     @app.route('/')
     def index():
         return {
-            'message': 'Tutorial Generator API',
+            'message': 'flask-rag-tutor API',
             'version': '1.0.0',
             'endpoints': {
                 'upload': '/api/upload',

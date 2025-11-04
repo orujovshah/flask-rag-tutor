@@ -1,6 +1,8 @@
-# Interactive Tutorial Generator
+# flask-rag-tutor
 
 A Flask-based web application that uses RAG (Retrieval Augmented Generation) to create interactive learning experiences from uploaded documents. Built with **100% free tools** - no paid APIs required!
+
+> AI-powered tutorial generator that transforms documents into intelligent Q&A systems with automatic quiz generation and progress tracking.
 
 ## 🌟 Features
 
@@ -116,7 +118,7 @@ pytest tests/
 ## 📁 Project Structure
 
 ```
-tutorial-generator/
+flask-rag-tutor/
 ├── app/
 │   ├── __init__.py          # Flask app factory
 │   ├── routes/              # API endpoints

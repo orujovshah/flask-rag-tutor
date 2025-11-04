@@ -1,5 +1,5 @@
 """
-Configuration management for Tutorial Generator application.
+Configuration management for flask-rag-tutor application.
 Loads settings from environment variables with sensible defaults.
 """
 import os

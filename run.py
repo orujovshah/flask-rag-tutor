@@ -1,5 +1,5 @@
 """
-Main entry point for the Tutorial Generator application.
+Main entry point for flask-rag-tutor application.
 Run this file to start the Flask development server.
 """
 from app import create_app
