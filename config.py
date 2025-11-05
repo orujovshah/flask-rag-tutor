@@ -39,7 +39,7 @@ class Config:
     MAX_CONTEXT_TOKENS = int(os.getenv('MAX_CONTEXT_TOKENS', '3000'))
 
     # LLM settings (Ollama - Free & Local)
-    LLM_MODEL = os.getenv('LLM_MODEL', 'llama2')  # or 'mistral', 'llama3'
+    LLM_MODEL = os.getenv('LLM_MODEL', 'llama3')  # or 'mistral', 'llama2'
     OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://localhost:11434')
     LLM_TEMPERATURE = float(os.getenv('LLM_TEMPERATURE', '0.7'))
     LLM_MAX_TOKENS = int(os.getenv('LLM_MAX_TOKENS', '512'))

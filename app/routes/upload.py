@@ -108,19 +108,19 @@ def upload_document():
         db.session.commit()
 
         # Process document asynchronously
-        def process_document_async():
+        def process_document_async(app, doc_id, filepath, filetype, coll_id):
             """Process document in background"""
             try:
-                rag = get_rag_engine()
-                result = rag.process_document(
-                    str(file_path),
-                    file_ext,
-                    collection_id
-                )
+                with app.app_context():
+                    rag = get_rag_engine()
+                    result = rag.process_document(
+                        str(filepath),
+                        filetype,
+                        coll_id
+                    )
 
-                # Update document status
-                with current_app.app_context():
-                    doc = Document.query.get(document.id)
+                    # Update document status
+                    doc = Document.query.get(doc_id)
                     if doc:
                         doc.processing_status = 'completed'
                         doc.total_chunks = result['total_chunks']
@@ -128,24 +128,30 @@ def upload_document():
 
             except Exception as e:
                 print(f"Error processing document: {e}")
-                with current_app.app_context():
-                    doc = Document.query.get(document.id)
+                with app.app_context():
+                    doc = Document.query.get(doc_id)
                     if doc:
                         doc.processing_status = 'failed'
                         db.session.commit()
 
         # Start background processing
-        thread = threading.Thread(target=process_document_async)
+        thread = threading.Thread(
+            target=process_document_async,
+            args=(current_app._get_current_object(), document.id, file_path, file_ext, collection_id)
+        )
         thread.daemon = True
         thread.start()
 
         return jsonify({
             'message': 'File uploaded successfully and processing started',
-            'document_id': document.id,
-            'filename': original_filename,
-            'file_size': file_size,
-            'status': 'processing',
-            'collection_id': collection_id
+            'document': {
+                'id': document.id,
+                'filename': original_filename,
+                'file_type': file_ext,
+                'file_size': file_size,
+                'processing_status': 'processing',
+                'vector_collection_id': collection_id
+            }
         }), 201
 
     except Exception as e:

@@ -65,6 +65,7 @@ class Document(db.Model):
             'file_type': self.file_type,
             'file_size': self.file_size,
             'upload_date': self.upload_date.isoformat(),
+            'vector_collection_id': self.vector_collection_id,
             'total_chunks': self.total_chunks,
             'processing_status': self.processing_status,
             'section_count': len(self.sections)
