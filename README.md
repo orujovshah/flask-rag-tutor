@@ -89,25 +89,6 @@ python run.py
 
 Visit: `http://localhost:5000`
 
-## 🧪 Testing
-
-Run the comprehensive test suite:
-
-```bash
-# Run all tests
-pytest test_complete_application.py -v
-
-# Run with coverage
-pytest test_complete_application.py --cov=app --cov-report=html
-```
-
-The test suite includes:
-- User model tests
-- Document upload and processing
-- Quiz generation and submission
-- Progress tracking
-- API endpoint validation
-
 ## 📁 Project Structure
 
 ```
@@ -154,7 +135,6 @@ flask-rag-tutor/
 ├── config.py                    # Configuration
 ├── run.py                       # Application entry point
 ├── requirements.txt             # Dependencies
-├── test_complete_application.py # Test suite
 └── README.md
 ```
 
@@ -367,15 +347,6 @@ rm -rf vector_db/
 # Upload documents again to rebuild
 ```
 
-### Test Failures
-```bash
-# Clean up test artifacts:
-rm -rf test_uploads/ test_vector_db/
-
-# Run tests:
-pytest test_complete_application.py -v
-```
-
 ## 📝 Usage Examples
 
 ### 1. Upload a Document
@@ -440,8 +411,7 @@ This is a portfolio project, but suggestions and contributions are welcome!
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Write/update tests
-5. Submit a pull request
+4. Submit a pull request
 
 ## 📄 License
 
