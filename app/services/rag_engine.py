@@ -4,6 +4,7 @@ Combines document processing, embeddings, vector search, and LLM generation.
 """
 from typing import List, Dict, Any, Optional
 import requests
+import json
 from pathlib import Path
 
 from app.services.document_processor import DocumentProcessor
@@ -115,8 +116,34 @@ class RAGEngine:
 
         return retrieved_chunks
 
+    def retrieve_all(self, collection_name: str) -> List[Dict[str, Any]]:
+        """
+        Retrieve ALL chunks from a collection (no similarity search).
+
+        Args:
+            collection_name: Collection to retrieve from
+
+        Returns:
+            List of all chunks with text and metadata
+        """
+        results = self.vector_store.get_all_documents(collection_name)
+
+        # Format results
+        all_chunks = []
+        for i, (doc, metadata) in enumerate(zip(
+            results['documents'],
+            results['metadatas']
+        )):
+            all_chunks.append({
+                'text': doc,
+                'metadata': metadata,
+                'rank': i + 1
+            })
+
+        return all_chunks
+
     def generate_response(self, query: str, context_chunks: List[Dict[str, Any]],
-                         temperature: float = 0.7, max_tokens: int = 512) -> Dict[str, Any]:
+                         temperature: float = 0.7, max_tokens: int = 512, stream: bool = False):
         """
         Generate response using Ollama LLM.
 
@@ -125,15 +152,14 @@ class RAGEngine:
             context_chunks: Retrieved context chunks
             temperature: LLM temperature
             max_tokens: Max tokens to generate
+            stream: If True, returns a generator that yields response chunks
 
         Returns:
-            Dictionary with answer and metadata
+            Dictionary with answer and metadata (if stream=False)
+            OR Generator that yields text chunks (if stream=True)
         """
-        # Build context from chunks
-        context = "\n\n".join([
-            f"[Chunk {chunk['rank']}]:\n{chunk['text']}"
-            for chunk in context_chunks
-        ])
+        # Build context from chunks (no chunk numbering)
+        context = "\n\n".join([chunk['text'] for chunk in context_chunks])
 
         # Build prompt
         prompt = f"""You are a helpful tutor. Answer the question based on the provided context.
@@ -152,38 +178,56 @@ Answer: Provide a clear and concise answer based on the context above. If the co
                 json={
                     "model": self.llm_model,
                     "prompt": prompt,
-                    "stream": False,
+                    "stream": stream,
                     "options": {
                         "temperature": temperature,
                         "num_predict": max_tokens
                     }
                 },
-                timeout=60
+                timeout=120,  # Increased timeout for streaming
+                stream=stream
             )
 
-            if response.status_code == 200:
+            if response.status_code != 200:
+                error_msg = f"Error: Ollama returned status {response.status_code}"
+                if stream:
+                    yield f"data: {json.dumps({'error': True, 'text': error_msg})}\n\n"
+                else:
+                    return {'answer': error_msg, 'error': True}
+                return
+
+            if stream:
+                # Stream the response
+                for line in response.iter_lines():
+                    if line:
+                        try:
+                            chunk = json.loads(line)
+                            if 'response' in chunk:
+                                # Send each token as it arrives
+                                yield f"data: {json.dumps({'text': chunk['response'], 'done': chunk.get('done', False)})}\n\n"
+                        except json.JSONDecodeError:
+                            continue
+            else:
+                # Non-streaming response
                 result = response.json()
                 return {
                     'answer': result['response'],
                     'model': self.llm_model,
                     'context_used': len(context_chunks)
                 }
-            else:
-                return {
-                    'answer': f"Error: Ollama returned status {response.status_code}",
-                    'error': True
-                }
 
         except requests.exceptions.ConnectionError:
-            return {
-                'answer': "Error: Could not connect to Ollama. Make sure Ollama is running (ollama serve).",
-                'error': True
-            }
+            error_msg = "Error: Could not connect to Ollama. Make sure Ollama is running (ollama serve)."
+            if stream:
+                yield f"data: {json.dumps({'error': True, 'text': error_msg})}\n\n"
+            else:
+                return {'answer': error_msg, 'error': True}
         except Exception as e:
-            return {
-                'answer': f"Error generating response: {str(e)}",
-                'error': True
-            }
+            error_msg = f"Error generating response: {str(e)}"
+            if stream:
+                yield f"data: {json.dumps({'error': True, 'text': error_msg})}\n\n"
+            else:
+                return {'answer': error_msg, 'error': True}
 
     def query(self, question: str, collection_name: str, top_k: int = 5) -> Dict[str, Any]:
         """
