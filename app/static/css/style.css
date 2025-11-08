@@ -55,6 +55,12 @@ body {
 .nav-brand h1 {
     color: var(--primary-color);
     font-size: 1.5rem;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.nav-brand h1:hover {
+    opacity: 0.8;
 }
 
 .nav-menu {
