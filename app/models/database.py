@@ -34,7 +34,7 @@ class User(db.Model):
         return {
             'id': self.id,
             'username': self.username,
-            'created_at': self.created_at.isoformat(),
+            'created_at': self.created_at.replace(tzinfo=timezone.utc).isoformat() if self.created_at else None,
             'document_count': len(self.documents)
         }
 
@@ -70,7 +70,7 @@ class Document(db.Model):
             'original_filename': self.original_filename,
             'file_type': self.file_type,
             'file_size': self.file_size,
-            'upload_date': self.upload_date.isoformat(),
+            'upload_date': self.upload_date.replace(tzinfo=timezone.utc).isoformat() if self.upload_date else None,
             'vector_collection_id': self.vector_collection_id,
             'total_chunks': self.total_chunks,
             'processing_status': self.processing_status,
@@ -133,7 +133,7 @@ class Quiz(db.Model):
             'section_id': self.section_id,
             'questions': self.questions,
             'difficulty_level': self.difficulty_level,
-            'created_at': self.created_at.isoformat(),
+            'created_at': self.created_at.replace(tzinfo=timezone.utc).isoformat() if self.created_at else None,
             'attempt_count': len(self.attempts)
         }
 
@@ -162,7 +162,7 @@ class QuizAttempt(db.Model):
             'score': self.score,
             'score_percentage': f"{self.score * 100:.1f}%",
             'time_taken_seconds': self.time_taken_seconds,
-            'attempt_date': self.attempt_date.isoformat()
+            'attempt_date': self.attempt_date.replace(tzinfo=timezone.utc).isoformat() if self.attempt_date else None
         }
 
 
@@ -190,7 +190,7 @@ class UserProgress(db.Model):
             'document_id': self.document_id,
             'section_id': self.section_id,
             'completed': self.completed,
-            'last_accessed': self.last_accessed.isoformat(),
+            'last_accessed': self.last_accessed.replace(tzinfo=timezone.utc).isoformat() if self.last_accessed else None,
             'time_spent_seconds': self.time_spent_seconds,
             'current_chunk_index': self.current_chunk_index
         }
