@@ -2,11 +2,16 @@
 Database models for Tutorial Generator.
 Defines tables for users, documents, progress tracking, and quizzes.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import JSON
 
 db = SQLAlchemy()
+
+
+def utc_now():
+    """Return current UTC time (timezone-aware)"""
+    return datetime.now(timezone.utc)
 
 
 class User(db.Model):
@@ -15,7 +20,7 @@ class User(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     # Relationships
     documents = db.relationship('Document', backref='user', lazy=True, cascade='all, delete-orphan')
@@ -44,7 +49,7 @@ class Document(db.Model):
     original_filename = db.Column(db.String(255), nullable=False)
     file_type = db.Column(db.String(10), nullable=False)  # pdf, txt, md, docx
     file_size = db.Column(db.Integer)  # bytes
-    upload_date = db.Column(db.DateTime, default=datetime.utcnow)
+    upload_date = db.Column(db.DateTime, default=utc_now)
     vector_collection_id = db.Column(db.String(100), unique=True)  # ChromaDB collection name
     total_chunks = db.Column(db.Integer, default=0)
     processing_status = db.Column(db.String(20), default='pending')  # pending, processing, completed, failed
@@ -52,6 +57,7 @@ class Document(db.Model):
     # Relationships
     sections = db.relationship('DocumentSection', backref='document', lazy=True, cascade='all, delete-orphan')
     progress_records = db.relationship('UserProgress', backref='document', lazy=True, cascade='all, delete-orphan')
+    quizzes = db.relationship('Quiz', backref='document', lazy=True, cascade='all, delete-orphan')
 
     def __repr__(self):
         return f'<Document {self.filename}>'
@@ -108,20 +114,22 @@ class Quiz(db.Model):
     __tablename__ = 'quizzes'
 
     id = db.Column(db.Integer, primary_key=True)
-    section_id = db.Column(db.Integer, db.ForeignKey('document_sections.id'), nullable=False)
+    document_id = db.Column(db.Integer, db.ForeignKey('documents.id'), nullable=True)
+    section_id = db.Column(db.Integer, db.ForeignKey('document_sections.id'), nullable=True)
     questions = db.Column(JSON, nullable=False)  # Array of question objects
     difficulty_level = db.Column(db.String(20))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     # Relationships
     attempts = db.relationship('QuizAttempt', backref='quiz', lazy=True, cascade='all, delete-orphan')
 
     def __repr__(self):
-        return f'<Quiz {self.id} for Section {self.section_id}>'
+        return f'<Quiz {self.id} for Document {self.document_id} Section {self.section_id}>'
 
     def to_dict(self):
         return {
             'id': self.id,
+            'document_id': self.document_id,
             'section_id': self.section_id,
             'questions': self.questions,
             'difficulty_level': self.difficulty_level,
@@ -140,7 +148,7 @@ class QuizAttempt(db.Model):
     answers = db.Column(JSON, nullable=False)  # User's answers
     score = db.Column(db.Float, nullable=False)  # Percentage score (0-1)
     time_taken_seconds = db.Column(db.Integer)
-    attempt_date = db.Column(db.DateTime, default=datetime.utcnow)
+    attempt_date = db.Column(db.DateTime, default=utc_now)
 
     def __repr__(self):
         return f'<QuizAttempt {self.id}: {self.score*100:.1f}%>'
@@ -167,7 +175,7 @@ class UserProgress(db.Model):
     document_id = db.Column(db.Integer, db.ForeignKey('documents.id'), nullable=False)
     section_id = db.Column(db.Integer, db.ForeignKey('document_sections.id'), nullable=True)
     completed = db.Column(db.Boolean, default=False)
-    last_accessed = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    last_accessed = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
     time_spent_seconds = db.Column(db.Integer, default=0)
     current_chunk_index = db.Column(db.Integer, default=0)  # For resuming reading
 
