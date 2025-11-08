@@ -2,11 +2,19 @@
 Progress routes for tracking user learning progress.
 Handles progress updates, retrieval, and statistics.
 """
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, abort
 from sqlalchemy import func
 from app.models.database import db, User, Document, DocumentSection, UserProgress, QuizAttempt
 
 progress_bp = Blueprint('progress', __name__)
+
+
+def get_or_404(model, id):
+    """Get a model instance by ID or abort with 404"""
+    obj = db.session.get(model, id)
+    if obj is None:
+        abort(404)
+    return obj
 
 
 @progress_bp.route('/update', methods=['POST'])
@@ -47,7 +55,7 @@ def update_progress():
         db.session.commit()
 
     # Verify document exists
-    document = Document.query.get_or_404(document_id)
+    document = get_or_404(Document, document_id)
 
     try:
         # Find existing progress record
@@ -102,7 +110,7 @@ def get_user_progress(username):
     """
     user = User.query.filter_by(username=username).first()
     if not user:
-        return jsonify({'progress': [], 'message': 'User not found'})
+        return jsonify({'progress': [], 'quiz_attempts': [], 'message': 'User not found'})
 
     query = UserProgress.query.filter_by(user_id=user.id)
 
@@ -112,9 +120,32 @@ def get_user_progress(username):
 
     progress_records = query.all()
 
+    # Get quiz attempts
+    from app.models.database import Quiz
+
+    if document_id:
+        # Filter quiz attempts for quizzes belonging to this specific document
+        quiz_attempts = QuizAttempt.query.filter_by(user_id=user.id).join(Quiz).filter(
+            Quiz.document_id == document_id
+        ).all()
+    else:
+        # Get all quiz attempts for the user
+        quiz_attempts = QuizAttempt.query.filter_by(user_id=user.id).all()
+
     return jsonify({
         'username': username,
-        'progress': [p.to_dict() for p in progress_records]
+        'progress': [p.to_dict() for p in progress_records],
+        'quiz_attempts': [
+            {
+                'id': qa.id,
+                'quiz_id': qa.quiz_id,
+                'score': qa.score,
+                'score_percentage': f"{qa.score * 100:.1f}%",
+                'time_taken_seconds': qa.time_taken_seconds,
+                'attempt_date': qa.attempt_date.isoformat()
+            }
+            for qa in quiz_attempts
+        ]
     })
 
 
@@ -129,7 +160,7 @@ def get_document_progress(document_id):
     Returns:
         JSON with document progress statistics
     """
-    document = Document.query.get_or_404(document_id)
+    document = get_or_404(Document, document_id)
 
     username = request.args.get('username')
     if username:
@@ -217,6 +248,77 @@ def get_user_stats(username):
             'pass_rate': round((passed_quizzes / total_quizzes * 100), 1) if total_quizzes > 0 else 0
         }
     })
+
+
+@progress_bp.route('/clear', methods=['POST'])
+def clear_progress():
+    """
+    Clear all progress and quiz attempts for a user and document.
+
+    Expected JSON:
+        {
+            "username": str,
+            "document_id": int
+        }
+
+    Returns:
+        JSON with deletion result
+    """
+    data = request.get_json()
+
+    if not data or 'username' not in data or 'document_id' not in data:
+        return jsonify({'error': 'username and document_id are required'}), 400
+
+    username = data['username']
+    document_id = data['document_id']
+
+    try:
+        # Get user
+        user = User.query.filter_by(username=username).first()
+        if not user:
+            return jsonify({'message': 'No user found'}), 200
+
+        # Delete UserProgress records for this document
+        progress_records = UserProgress.query.filter_by(
+            user_id=user.id,
+            document_id=document_id
+        ).all()
+
+        progress_count = len(progress_records)
+        for record in progress_records:
+            db.session.delete(record)
+
+        # Delete QuizAttempt records for quizzes related to this document
+        from app.models.database import Quiz
+
+        # Get all quizzes for this document
+        document_quizzes = Quiz.query.filter_by(document_id=document_id).all()
+        quiz_ids = [quiz.id for quiz in document_quizzes]
+
+        # Delete quiz attempts for this user and these quizzes
+        quiz_attempts = QuizAttempt.query.filter(
+            QuizAttempt.user_id == user.id,
+            QuizAttempt.quiz_id.in_(quiz_ids)
+        ).all() if quiz_ids else []
+
+        quiz_count = len(quiz_attempts)
+
+        for attempt in quiz_attempts:
+            db.session.delete(attempt)
+
+        db.session.commit()
+
+        print(f"✓ Cleared progress for user {username}, document {document_id}: {progress_count} progress records, {quiz_count} quiz attempts")
+
+        return jsonify({
+            'message': f'Successfully cleared progress',
+            'progress_records_deleted': progress_count,
+            'quiz_attempts_deleted': quiz_count
+        })
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
 
 
 @progress_bp.route('/leaderboard', methods=['GET'])
