@@ -3,7 +3,7 @@ Learning Path Service - Manages adaptive learning paths based on user performanc
 Provides difficulty assessment, section sequencing, and personalized recommendations.
 """
 from typing import List, Dict, Any, Optional, Tuple
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.models.database import db, User, Document, DocumentSection, Quiz, QuizAttempt, UserProgress
 
 
@@ -245,7 +245,7 @@ class LearningPathManager:
             'mastery_level': mastery_level,
             'best_score': best_score,
             'quiz_attempts': len(quiz_attempts),
-            'last_accessed': progress.last_accessed.isoformat() if progress and progress.last_accessed else None,
+            'last_accessed': progress.last_accessed.replace(tzinfo=timezone.utc).isoformat() if progress and progress.last_accessed else None,
             'time_spent_seconds': progress.time_spent_seconds if progress else 0
         }
 
@@ -401,7 +401,7 @@ class LearningPathManager:
         recent_attempts = sorted(all_attempts, key=lambda a: a.attempt_date, reverse=True)[:5]
         recent_activity = [
             {
-                'date': a.attempt_date.isoformat(),
+                'date': a.attempt_date.replace(tzinfo=timezone.utc).isoformat() if a.attempt_date else None,
                 'quiz_id': a.quiz_id,
                 'score': a.score,
                 'score_percentage': f"{a.score * 100:.1f}%"
