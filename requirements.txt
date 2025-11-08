@@ -14,10 +14,11 @@ chromadb>=0.5.0
 
 # Embeddings (Free, Local)
 sentence-transformers>=3.0.0
+torch>=2.0.0  # Required for sentence-transformers (CPU version)
 
 # LLM Integration (Free, Local)
 # Install Ollama separately: https://ollama.ai
-# Then: ollama pull llama2 or ollama pull mistral
+# Then: ollama pull llama3
 
 # Document Processing
 PyMuPDF>=1.23.0  # Fast PDF processing (5-10x faster than pypdf)
