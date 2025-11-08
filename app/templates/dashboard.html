@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Flask RAG Tutor{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Learning Dashboard</h2>
+    </div>
+    <div class="card-body">
+        <!-- Overall Stats -->
+        <div class="progress-section">
+            <h3>Overall Statistics</h3>
+            <div class="progress-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDocuments">0</div>
+                    <div class="stat-label">Documents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalQuizzes">0</div>
+                    <div class="stat-label">Quizzes Taken</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="overallAvgScore">0%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTimeSpent">0h</div>
+                    <div class="stat-label">Time Spent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mastery Distribution -->
+        <div class="progress-section">
+            <h3>Mastery Distribution</h3>
+            <div id="masteryChart" class="mastery-chart"></div>
+        </div>
+
+        <!-- Documents Overview -->
+        <div class="progress-section">
+            <h3>Your Documents</h3>
+            <div id="documentsOverview"></div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="progress-section">
+            <h3>Recent Activity</h3>
+            <div id="recentActivity"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.progress-section {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--bg-color);
+    border-radius: 8px;
+}
+
+.progress-section h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.mastery-chart {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.mastery-item {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.mastery-item.mastered { border-color: var(--success-color); }
+.mastery-item.proficient { border-color: var(--primary-color); }
+.mastery-item.learning { border-color: var(--warning-color); }
+.mastery-item.not-started { border-color: var(--border-color); }
+
+.document-overview-item {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.document-overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.document-overview-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.document-overview-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-mastered { background: #d1fae5; color: #065f46; }
+.badge-proficient { background: #dbeafe; color: #1e40af; }
+.badge-learning { background: #fef3c7; color: #92400e; }
+.badge-not-started { background: #f3f4f6; color: #6b7280; }
+
+.document-overview-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.doc-stat {
+    text-align: center;
+}
+
+.doc-stat-value {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.doc-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.document-overview-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.activity-item {
+    background: var(--card-bg);
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

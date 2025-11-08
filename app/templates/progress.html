@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Progress - Flask RAG Tutor{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Learning Progress</h2>
+    </div>
+    <div class="card-body">
+        <div class="form-group">
+            <label for="documentSelect">Select Document</label>
+            <select id="documentSelect" class="form-control" onchange="loadProgress()">
+                <option value="">-- Select a document --</option>
+            </select>
+        </div>
+
+        <div id="progressContainer" class="hidden">
+            <!-- Overall Progress -->
+            <div class="progress-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 0;">Overall Progress</h3>
+                    <button class="btn btn-secondary" onclick="clearProgress()" style="background-color: var(--error-color);">
+                        Clear Progress
+                    </button>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">Completion</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgScore">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalAttempts">0</div>
+                        <div class="stat-label">Quiz Attempts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="assessedLevel">-</div>
+                        <div class="stat-label">Your Level</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Details -->
+            <div class="progress-section">
+                <h3>Document Details</h3>
+                <div id="learningPath"></div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="progress-section">
+                <h3>Recent Activity</h3>
+                <div id="recentActivity"></div>
+            </div>
+        </div>
+
+        <div id="noProgress" class="text-center hidden" style="padding: 3rem;">
+            <p class="text-muted">Select a document to view your progress.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.progress-section {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--bg-color);
+    border-radius: 8px;
+}
+
+.progress-section h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.progress-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.mastery-chart {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.mastery-item {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.mastery-item.mastered { border-color: var(--success-color); }
+.mastery-item.proficient { border-color: var(--primary-color); }
+.mastery-item.learning { border-color: var(--warning-color); }
+.mastery-item.not-started { border-color: var(--border-color); }
+
+.section-item {
+    background: var(--card-bg);
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-info {
+    flex: 1;
+}
+
+.section-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.activity-item {
+    background: var(--card-bg);
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+{% endblock %}

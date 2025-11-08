@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Flask RAG Tutor{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Flask RAG Tutor</h1>
+    <p class="hero-subtitle">AI-Powered Personalized Learning Assistant</p>
+    <p class="hero-description">
+        Upload your documents and get personalized quizzes, interactive chat,
+        and adaptive learning paths powered by RAG and local LLM.
+    </p>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>Document Upload</h3>
+        <p>Upload PDF, TXT, MD, or DOCX files for processing</p>
+        <a href="/upload" class="btn btn-primary">Upload Document</a>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <h3>Interactive Chat</h3>
+        <p>Ask questions about your documents with RAG-powered responses</p>
+        <a href="/chat" class="btn btn-primary">Start Chat</a>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>Smart Quizzes</h3>
+        <p>Auto-generated quizzes with multiple difficulty levels</p>
+        <a href="/documents" class="btn btn-primary">Take Quiz</a>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Progress Tracking</h3>
+        <p>Track your learning journey with detailed analytics</p>
+        <a href="/progress" class="btn btn-primary">View Progress</a>
+    </div>
+</div>
+
+<div class="how-it-works">
+    <h2>How It Works</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h4>Upload Documents</h4>
+            <p>Upload your learning materials in various formats</p>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <h4>AI Processing</h4>
+            <p>Documents are processed and embedded using local LLM</p>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <h4>Learn & Practice</h4>
+            <p>Chat with your documents and take adaptive quizzes</p>
+        </div>
+        <div class="step">
+            <div class="step-number">4</div>
+            <h4>Track Progress</h4>
+            <p>Monitor your learning with personalized insights</p>
+        </div>
+    </div>
+</div>
+
+<div class="tech-stack">
+    <h3>Powered By</h3>
+    <div class="tech-badges">
+        <span class="badge">Flask</span>
+        <span class="badge">RAG</span>
+        <span class="badge">Ollama/Llama3</span>
+        <span class="badge">ChromaDB</span>
+        <span class="badge">Sentence Transformers</span>
+    </div>
+</div>
+{% endblock %}

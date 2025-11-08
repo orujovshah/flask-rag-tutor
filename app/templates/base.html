@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flask RAG Tutor{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h1>Flask RAG Tutor</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/upload" class="nav-link">Upload</a></li>
+                <li><a href="/documents" class="nav-link">Documents</a></li>
+                <li><a href="/chat" class="nav-link">Chat</a></li>
+                <li><a href="/dashboard" class="nav-link">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Quiz Generation Progress Widget -->
+    <div id="quizGenerationWidget" class="quiz-gen-modal hidden">
+        <div class="quiz-gen-content">
+            <div class="quiz-gen-header">
+                <h3>Generating Your Quiz</h3>
+            </div>
+            <div class="quiz-gen-body">
+                <div class="quiz-gen-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <p class="quiz-gen-message">Analyzing document content...</p>
+                <p class="quiz-gen-time">This usually takes 30-60 seconds</p>
+                <div class="quiz-gen-progress-bar">
+                    <div class="quiz-gen-progress-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Flask RAG Tutor - AI-Powered Learning Assistant</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
