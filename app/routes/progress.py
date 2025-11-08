@@ -2,6 +2,7 @@
 Progress routes for tracking user learning progress.
 Handles progress updates, retrieval, and statistics.
 """
+from datetime import timezone
 from flask import Blueprint, request, jsonify, abort
 from sqlalchemy import func
 from app.models.database import db, User, Document, DocumentSection, UserProgress, QuizAttempt
@@ -142,7 +143,7 @@ def get_user_progress(username):
                 'score': qa.score,
                 'score_percentage': f"{qa.score * 100:.1f}%",
                 'time_taken_seconds': qa.time_taken_seconds,
-                'attempt_date': qa.attempt_date.isoformat()
+                'attempt_date': qa.attempt_date.replace(tzinfo=timezone.utc).isoformat() if qa.attempt_date else None
             }
             for qa in quiz_attempts
         ]
@@ -233,7 +234,7 @@ def get_user_stats(username):
 
     return jsonify({
         'username': username,
-        'user_since': user.created_at.isoformat(),
+        'user_since': user.created_at.replace(tzinfo=timezone.utc).isoformat() if user.created_at else None,
         'learning_stats': {
             'documents_started': documents_started,
             'sections_completed': completed_sections,
