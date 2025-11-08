@@ -46,7 +46,7 @@ A Flask-based web application that uses RAG (Retrieval Augmented Generation) to 
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/yourusername/flask-rag-tutor.git
+git clone https://gitlab.com/orujovshahmurad/flask-rag-tutor.git
 cd flask-rag-tutor
 ```
 
