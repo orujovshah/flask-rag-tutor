@@ -6,6 +6,9 @@ from typing import List, Union
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+# Global model cache to avoid reloading
+_MODEL_CACHE = {}
+
 
 class EmbeddingService:
     """Generate embeddings using Sentence Transformers"""
@@ -24,11 +27,24 @@ class EmbeddingService:
         self._load_model()
 
     def _load_model(self):
-        """Load the sentence transformer model"""
+        """Load the sentence transformer model (with caching)"""
+        global _MODEL_CACHE
+
+        # Check if model is already loaded
+        if self.model_name in _MODEL_CACHE:
+            print(f"✓ Using cached embedding model: {self.model_name}")
+            self.model = _MODEL_CACHE[self.model_name]
+            return
+
         try:
+            import torch
+            device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
+
             print(f"Loading embedding model: {self.model_name}...")
-            self.model = SentenceTransformer(self.model_name)
-            print(f"✓ Model loaded successfully")
+            self.model = SentenceTransformer(self.model_name, device=device)
+            _MODEL_CACHE[self.model_name] = self.model
+            print(f"✓ Model loaded successfully and cached")
+            print(f"  - Device: {device}")
             print(f"  - Embedding dimension: {self.get_embedding_dimension()}")
         except Exception as e:
             raise Exception(f"Failed to load model {self.model_name}: {str(e)}")
@@ -53,7 +69,7 @@ class EmbeddingService:
         embedding = self.model.encode(text, convert_to_numpy=True)
         return embedding
 
-    def embed_batch(self, texts: List[str], batch_size: int = 32, show_progress: bool = False) -> List[np.ndarray]:
+    def embed_batch(self, texts: List[str], batch_size: int = 128, show_progress: bool = True) -> List[np.ndarray]:
         """
         Generate embeddings for multiple texts efficiently.
 
@@ -82,7 +98,7 @@ class EmbeddingService:
 
         return embeddings.tolist()
 
-    def embed_chunks(self, chunks: List[dict], batch_size: int = 32) -> List[dict]:
+    def embed_chunks(self, chunks: List[dict], batch_size: int = 128) -> List[dict]:
         """
         Embed a list of text chunks (from document processor).
 
