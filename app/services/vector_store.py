@@ -108,6 +108,7 @@ class VectorStore:
     def add_chunks(self, collection_name: str, chunks: List[Dict]) -> int:
         """
         Add chunks from document processor (with embeddings).
+        Handles large batches by splitting them into smaller batches.
 
         Args:
             collection_name: Name of the collection
@@ -119,28 +120,47 @@ class VectorStore:
         if not chunks:
             return 0
 
-        # Extract data from chunks
-        documents = [chunk['text'] for chunk in chunks]
-        embeddings = [chunk['embedding'] for chunk in chunks]
+        # ChromaDB has a max batch size limit (typically ~5000)
+        # Split into smaller batches to avoid errors
+        MAX_BATCH_SIZE = 5000
+        total_added = 0
 
-        # Build metadata
-        metadatas = []
-        for chunk in chunks:
-            metadata = {
-                'chunk_index': chunk.get('chunk_index', 0),
-                'char_count': chunk.get('char_count', len(chunk['text'])),
-            }
-            # Add any additional metadata
-            if 'metadata' in chunk:
-                metadata.update(chunk['metadata'])
-            metadatas.append(metadata)
-
-        # Generate IDs
         collection = self.create_collection(collection_name)
         existing_count = collection.count()
-        ids = [f"{collection_name}_chunk_{existing_count + i}" for i in range(len(chunks))]
 
-        return self.add_documents(collection_name, documents, embeddings, metadatas, ids)
+        # Process chunks in batches
+        for batch_start in range(0, len(chunks), MAX_BATCH_SIZE):
+            batch_end = min(batch_start + MAX_BATCH_SIZE, len(chunks))
+            batch_chunks = chunks[batch_start:batch_end]
+
+            # Extract data from chunks
+            documents = [chunk['text'] for chunk in batch_chunks]
+            embeddings = [chunk['embedding'] for chunk in batch_chunks]
+
+            # Build metadata
+            metadatas = []
+            for chunk in batch_chunks:
+                metadata = {
+                    'chunk_index': chunk.get('chunk_index', 0),
+                    'char_count': chunk.get('char_count', len(chunk['text'])),
+                }
+                # Add any additional metadata
+                if 'metadata' in chunk:
+                    metadata.update(chunk['metadata'])
+                metadatas.append(metadata)
+
+            # Generate IDs for this batch
+            batch_offset = existing_count + batch_start
+            ids = [f"{collection_name}_chunk_{batch_offset + i}" for i in range(len(batch_chunks))]
+
+            # Add this batch
+            batch_added = self.add_documents(collection_name, documents, embeddings, metadatas, ids)
+            total_added += batch_added
+
+            if len(chunks) > MAX_BATCH_SIZE:
+                print(f"     Added batch {batch_start + 1}-{batch_end} ({batch_added} chunks)")
+
+        return total_added
 
     def query(self, collection_name: str, query_embedding: List[float],
              n_results: int = 5, where: Optional[Dict] = None) -> Dict[str, Any]:
@@ -195,6 +215,28 @@ class VectorStore:
             'documents': results['documents'],
             'metadatas': results['metadatas']
         }
+
+    def get_all_documents(self, collection_name: str) -> Dict[str, Any]:
+        """
+        Get ALL documents from a collection (no similarity search).
+
+        Args:
+            collection_name: Name of the collection
+
+        Returns:
+            Dictionary with all documents, ids, and metadatas
+        """
+        try:
+            collection = self.client.get_collection(name=collection_name)
+            results = collection.get()
+
+            return {
+                'ids': results['ids'],
+                'documents': results['documents'],
+                'metadatas': results['metadatas']
+            }
+        except:
+            raise ValueError(f"Collection '{collection_name}' not found")
 
     def get_collection_info(self, collection_name: str) -> Dict[str, Any]:
         """
